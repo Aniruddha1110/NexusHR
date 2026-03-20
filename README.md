@@ -34,6 +34,6 @@ mvnw test
 
 ---
 
-This is the **final, copy‑paste‑ready README.md** for your GitHub repo. It’s clean, professional, and highlights both the **business features** and **technical strengths** of NexusHR.  
-
-Would you like me to also create a **short GitHub repo description (max 350 characters)** for the sidebar so visitors instantly know what NexusHR is without opening the README?
+👨‍💻 Author
+Built by Ishaan with guidance and collaboration.
+NexusHR — Where HR meets modern full-stack engineering.
