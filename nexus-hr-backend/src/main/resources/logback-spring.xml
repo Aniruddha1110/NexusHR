@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         NexusHR Logging Configuration
+         Console : INFO, WARN, ERROR
+         File    : TRACE, DEBUG, INFO, WARN, ERROR, FATAL (ALL)
+         File    : DailyLogsNexusHr — rolls daily
+         ═══════════════════════════════════════════════════════════ -->
+
+    <property name="LOG_DIR"      value="logs"/>
+    <property name="LOG_FILE"     value="DailyLogsNexusHr"/>
+    <property name="APP_PACKAGE"  value="com.ishaan.nexus_hr_backend"/>
+
+    <!-- ── Colour codes for console ──────────────────────────── -->
+    <conversionRule conversionWord="clr"
+                    converterClass="org.springframework.boot.logging.logback.ColorConverter"/>
+    <conversionRule conversionWord="wex"
+                    converterClass="org.springframework.boot.logging.logback.WhitespaceThrowableProxyConverter"/>
+
+    <!-- ── Console Pattern ───────────────────────────────────── -->
+    <property name="CONSOLE_PATTERN"
+              value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p){highlight} %clr([NexusHR]){cyan} %clr(%-40.40logger{39}){cyan} : %m%n%wex"/>
+
+    <!-- ── File Pattern (no colour codes) ───────────────────── -->
+    <property name="FILE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [NexusHR] %logger{50} - %msg%n"/>
+
+    <!-- ══════════════════════════════════════════════════════════
+         APPENDER 1 — CONSOLE
+         Prints: INFO, WARN, ERROR only
+         ══════════════════════════════════════════════════════════ -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>INFO</level>
+        </filter>
+        <encoder>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ══════════════════════════════════════════════════════════
+         APPENDER 2 — DAILY ROLLING FILE
+         Prints: ALL levels (TRACE, DEBUG, INFO, WARN, ERROR)
+         Rolls:  Every day at midnight
+         Name:   DailyLogsNexusHr-yyyy-MM-dd.log
+         Keeps:  30 days of history
+         Max:    100MB per file, 1GB total
+         ══════════════════════════════════════════════════════════ -->
+    <appender name="DAILY_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <!-- Current active log file -->
+        <file>${LOG_DIR}/${LOG_FILE}.log</file>
+
+        <!-- ALL levels go to file -->
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>TRACE</level>
+        </filter>
+
+        <!-- Daily rolling policy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- Archive name pattern: DailyLogsNexusHr-2026-03-20.log -->
+            <fileNamePattern>${LOG_DIR}/${LOG_FILE}-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- Keep 30 days -->
+            <maxHistory>30</maxHistory>
+            <!-- Total size cap across all files -->
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ══════════════════════════════════════════════════════════
+         APPENDER 3 — ERROR-ONLY FILE
+         Prints: WARN and ERROR only — separate file for quick scan
+         ══════════════════════════════════════════════════════════ -->
+    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/${LOG_FILE}-errors.log</file>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>WARN</level>
+        </filter>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/${LOG_FILE}-errors-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ══════════════════════════════════════════════════════════
+         LOGGER CONFIGURATION
+         ══════════════════════════════════════════════════════════ -->
+
+    <!-- AOP package — DEBUG level -->
+    <logger name="com.ishaan.nexus_hr_backend.aop" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="DAILY_FILE"/>
+        <appender-ref ref="ERROR_FILE"/>
+    </logger>
+
+    <!-- NexusHR app code — TRACE level (captures everything) -->
+    <logger name="${APP_PACKAGE}" level="TRACE" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="DAILY_FILE"/>
+        <appender-ref ref="ERROR_FILE"/>
+    </logger>
+
+    <!-- Spring Security — INFO only (too verbose at DEBUG) -->
+    <logger name="org.springframework.security" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="DAILY_FILE"/>
+    </logger>
+
+    <!-- Spring Web — INFO -->
+    <logger name="org.springframework.web" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="DAILY_FILE"/>
+    </logger>
+
+    <!-- Hibernate SQL — DEBUG (shows all SQL in file, not console) -->
+    <logger name="org.hibernate.SQL" level="DEBUG" additivity="false">
+        <appender-ref ref="DAILY_FILE"/>
+    </logger>
+
+    <!-- Hibernate bind parameters — TRACE (file only) -->
+    <logger name="org.hibernate.orm.jdbc.bind" level="TRACE" additivity="false">
+        <appender-ref ref="DAILY_FILE"/>
+    </logger>
+
+    <!-- ══════════════════════════════════════════════════════════
+         ROOT LOGGER — catches everything else
+         ══════════════════════════════════════════════════════════ -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="DAILY_FILE"/>
+        <appender-ref ref="ERROR_FILE"/>
+    </root>
+
+</configuration>

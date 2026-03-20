@@ -1,0 +1,84 @@
+# ═══════════════════════════════════════════════════
+#  NexusHR — .gitignore
+#  Place this file in the root NexusHR/ folder
+# ═══════════════════════════════════════════════════
+
+
+# ── IDE & Editor ─────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+
+# ── Logs ─────────────────────────────────────────
+logs/
+*.log
+*.log.*
+log/
+
+
+# ── Backend — Maven / Spring Boot ────────────────
+nexus-hr-backend/target/
+nexus-hr-backend/.mvn/wrapper/maven-wrapper.jar
+nexus-hr-backend/mvnw.cmd
+!nexus-hr-backend/mvnw
+
+
+# ── Backend — H2 file DB (if ever switched) ──────
+nexus-hr-backend/data/
+*.db
+*.mv.db
+*.trace.db
+
+
+# ── Frontend — Node ───────────────────────────────
+nexus-hr-frontend/node_modules/
+nexus-hr-frontend/dist/
+nexus-hr-frontend/.vite/
+nexus-hr-frontend/coverage/
+
+
+# ── Environment & Secrets ─────────────────────────
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+*.key
+*.pem
+secrets.properties
+
+
+# ── OS Files ─────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+
+# ── Misc ─────────────────────────────────────────
+*.class
+*.jar
+!mvnw
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
